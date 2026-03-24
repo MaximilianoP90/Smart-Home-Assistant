@@ -1,0 +1,45 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: orchestrator_db
+    environment:
+      POSTGRES_USER: smart_home_user
+      POSTGRES_PASSWORD: smart_home_password
+      POSTGRES_DB: smart_home
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Note: using docker-entrypoint-initdb.d/ to auto-initialize DB
+      - "./14 - DB_SCHEMA.sql:/docker-entrypoint-initdb.d/14-schema.sql:ro"
+    restart: unless-stopped
+
+  mqtt:
+    image: eclipse-mosquitto:2
+    container_name: orchestrator_mqtt
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_log:/mosquitto/log
+      - "./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro"
+    restart: unless-stopped
+
+  tuya-mqtt:
+    image: ghcr.io/mwinters-stuff/tuya-mqtt-docker:latest
+    container_name: orchestrator_tuya
+    restart: unless-stopped
+    depends_on:
+      - mqtt
+    environment:
+      - DEBUG=tuya-mqtt:*
+    volumes:
+      - ./tuya-mqtt:/config
+
+volumes:
+  pgdata:
+  mosquitto_data:
+  mosquitto_log:

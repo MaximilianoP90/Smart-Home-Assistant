@@ -1,0 +1,8 @@
+{
+  "host": "orchestrator_mqtt",
+  "port": 1883,
+  "topic": "tuya/",
+  "mqtt_user": "",
+  "mqtt_pass": "",
+  "client_id": "tuya-mqtt"
+}
